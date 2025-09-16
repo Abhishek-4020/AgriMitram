@@ -85,7 +85,7 @@
             <!-- General Query Section -->
             <div class="space-y-4">
                 <div class="flex flex-col space-y-4 sm:space-y-0 sm:flex-row sm:space-x-4">
-                    <input id="location-input" type="text" placeholder="Your Location (e.g.,Prayaraj)" class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
+                    <input id="location-input" type="text" placeholder="Your Location (e.g.,Prayagraj)" class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
                 </div>
                 <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
                     <input id="user-input" type="text" placeholder="e.g., What fertilizer should I use for tomatoes?" class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
@@ -105,13 +105,8 @@
                         <option value="hi">हिन्दी</option>
                     </select>
                 </div>
-                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 mt-4">
-                    <select id="question-select" class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm">
-                        <!-- Questions will be populated here by JavaScript -->
-                    </select>
-                    <button id="get-answer-button" class="w-full sm:w-auto px-8 py-4 bg-green-800 text-white font-semibold rounded-2xl shadow-lg hover:bg-green-900 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-700 focus:ring-opacity-50">
-                        Get Answer
-                    </button>
+                <div id="qa-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                    <!-- Cards will be populated by JavaScript -->
                 </div>
             </div>
             
@@ -164,7 +159,7 @@
             <div class="mt-8 pt-6 border-t border-green-200">
                 <h2 class="text-2xl font-bold text-green-700 mb-4">WhatsApp Connect</h2>
                 <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
-                    <input id="whatsapp-phone-input" type="tel" placeholder="Enter your WhatsApp number " class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
+                    <input id="whatsapp-phone-input" type="tel" placeholder="Enter your WhatsApp number (with country code)" class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
                     <button id="whatsapp-button" class="w-full sm:w-auto px-8 py-4 bg-green-500 text-white font-semibold rounded-2xl shadow-lg hover:bg-green-600 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-400 focus:ring-opacity-50">
                         Chat on WhatsApp
                     </button>
@@ -174,7 +169,7 @@
 
         <!-- Footer / Credits -->
         <div class="mt-8 text-center text-sm text-gray-400">
-            <p>AgriMitram - AI Powered Personal Farming Assistant</p>
+            <p>AgriMitram - AI Powered Personal Farming Assistant </p>
             <p class="mt-1 text-xs">Designed by: Abhishek Gupta</p>
         </div>
     </div>
@@ -190,8 +185,7 @@
         const previewImage = document.getElementById('preview-image');
         const schemesButton = document.getElementById('schemes-button');
         const languageSelect = document.getElementById('language-select');
-        const questionSelect = document.getElementById('question-select');
-        const getAnswerButton = document.getElementById('get-answer-button');
+        const qaCardsContainer = document.getElementById('qa-cards');
         const expertQueryInput = document.getElementById('expert-query-input');
         const expertEscalateButton = document.getElementById('expert-escalate-button');
         const whatsappPhoneInput = document.getElementById('whatsapp-phone-input');
@@ -205,7 +199,6 @@
         const qaData = {
             en: {
                 title: 'Question & Answer',
-                label: 'Select a question:',
                 questions: {
                     'What is the best time to sow wheat?': 'Wheat is typically sown in the rabi season, from late October to December, in India. This timing is crucial for optimal growth and yield.',
                     'How to identify fungal disease in crops?': 'Fungal diseases often appear as spots on leaves, powdery or downy growth, or rot on fruits and stems. They are usually caused by high humidity and poor air circulation.',
@@ -215,7 +208,6 @@
             },
             hi: {
                 title: 'प्रश्न और उत्तर',
-                label: 'एक प्रश्न चुनें:',
                 questions: {
                     'गेहूं बोने का सबसे अच्छा समय क्या है?': 'भारत में गेहूं आमतौर पर रबी की फसल में, अक्टूबर के अंत से दिसंबर तक बोया जाता है। यह समय इष्टतम वृद्धि और उपज के लिए महत्वपूर्ण है।',
                     'फसलों में फफूंद रोग की पहचान कैसे करें?': 'फफूंद रोग अक्सर पत्तियों पर धब्बे, पाउडर जैसी या रूखी वृद्धि, या फलों और तनों पर सड़न के रूप में दिखाई देते हैं। ये आमतौर पर उच्च आर्द्रता और खराब वायु परिसंचरण के कारण होते हैं।',
@@ -229,14 +221,17 @@
         function updateQASection(lang) {
             const data = qaData[lang];
             document.getElementById('qa-heading').innerText = data.title;
-            // The language label is part of the button container, so it doesn't need to be updated.
-            
-            questionSelect.innerHTML = ''; // Clear previous options
+            qaCardsContainer.innerHTML = '';
             for (const question in data.questions) {
-                const option = document.createElement('option');
-                option.value = question;
-                option.text = question;
-                questionSelect.appendChild(option);
+                const card = document.createElement('div');
+                card.className = "p-4 bg-gray-100 rounded-lg shadow-md cursor-pointer hover:bg-green-100 transition-colors duration-200 text-sm";
+                card.innerText = question;
+                card.addEventListener('click', () => {
+                    const answer = data.questions[question];
+                    const answerPrefix = lang === 'en' ? 'Answer:' : 'उत्तर:';
+                    responseBox.innerHTML = `<p class="font-bold text-green-700">${answerPrefix}</p><p>${answer}</p>`;
+                });
+                qaCardsContainer.appendChild(card);
             }
         }
 
@@ -245,14 +240,6 @@
 
         languageSelect.addEventListener('change', (event) => {
             updateQASection(event.target.value);
-        });
-
-        getAnswerButton.addEventListener('click', () => {
-            const selectedLanguage = languageSelect.value;
-            const selectedQuestion = questionSelect.value;
-            const answer = qaData[selectedLanguage].questions[selectedQuestion];
-            const answerPrefix = selectedLanguage === 'en' ? 'Answer:' : 'उत्तर:';
-            responseBox.innerHTML = `<p class="font-bold text-green-700">${answerPrefix}</p><p>${answer}</p>`;
         });
 
         async function fetchWithRetry(url, options, retries = RETRY_COUNT) {
