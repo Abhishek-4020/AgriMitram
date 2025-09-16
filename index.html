@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriMitram: Your Farming Assistant</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4; /* Light green background */
+        }
+        .loading-animation::after {
+            content: '';
+            animation: dots 1s steps(5, end) infinite;
+        }
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60% { content: '...'; }
+            80% { content: '....'; }
+            100% { content: ''; }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Auth and Firestore Initialization
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Sign in anonymously if no custom token is available
+        const token = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        if (token) {
+            signInWithCustomToken(auth, token).catch((error) => console.error("Firebase Auth Error:", error));
+        } else {
+            signInAnonymously(auth).catch((error) => console.error("Firebase Auth Error:", error));
+        }
+    </script>
+    
+    <!-- Main Container -->
+    <div class="bg-white rounded-3xl shadow-2xl p-6 sm:p-10 w-full max-w-2xl border-2 border-green-500">
+        <div class="flex flex-col items-center mb-6">
+            <!-- New Logo -->
+            <svg class="w-20 h-20 mb-2" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="grad1" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+                        <stop offset="0%" style="stop-color:#92e3a9;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#008b00;stop-opacity:1" />
+                    </radialGradient>
+                    <radialGradient id="grad2" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+                        <stop offset="0%" style="stop-color:#a0522d;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#8b4513;stop-opacity:1" />
+                    </radialGradient>
+                </defs>
+                <path d="M50 50 L40 20 C45 10 55 10 60 20 Z" fill="url(#grad1)" transform="rotate(-15, 50, 50)">
+                    <animateTransform attributeName="transform" attributeType="XML" type="rotate" from="0 50 50" to="360 50 50" dur="10s" repeatCount="indefinite" />
+                </path>
+                <path d="M50 50 L40 20 C45 10 55 10 60 20 Z" fill="url(#grad1)" transform="rotate(15, 50, 50)">
+                    <animateTransform attributeName="transform" attributeType="XML" type="rotate" from="0 50 50" to="360 50 50" dur="10s" repeatCount="indefinite" />
+                </path>
+                <ellipse cx="50" cy="70" rx="15" ry="8" fill="url(#grad2)" />
+                <rect x="47" y="50" width="6" height="20" fill="url(#grad1)" />
+            </svg>
+            <h1 class="text-3xl sm:text-4xl font-bold text-green-800 text-center">AgriMitram</h1>
+            <p class="text-lg text-gray-600 text-center mt-2">Your AI-Powered Personal Farming Assistant</p>
+        </div>
+
+        <!-- Chat Interface -->
+        <div class="space-y-4">
+            <!-- AI Response Box -->
+            <div id="response-box" class="bg-green-50 p-6 rounded-2xl border border-green-200 min-h-[150px] overflow-auto shadow-inner text-gray-800 transition-all duration-300">
+                <p class="text-gray-500 italic">Hello! I'm AgriMitram, your guide to better farming. Ask me about weather, soil, crops, diseases, or government schemes!</p>
+            </div>
+
+            <!-- General Query Section -->
+            <div class="space-y-4">
+                <div class="flex flex-col space-y-4 sm:space-y-0 sm:flex-row sm:space-x-4">
+                    <input id="location-input" type="text" placeholder="Your Location (e.g., California, USA)" class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
+                </div>
+                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <input id="user-input" type="text" placeholder="e.g., What fertilizer should I use for tomatoes?" class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
+                    <button id="submit-button" class="w-full sm:w-auto px-8 py-4 bg-green-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-green-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-500 focus:ring-opacity-50">
+                        Ask AgriMitram
+                    </button>
+                </div>
+            </div>
+
+            <!-- Q&A Section -->
+            <div class="mt-8 pt-6 border-t border-green-200">
+                <h2 class="text-2xl font-bold text-green-700 mb-4" id="qa-heading">Question & Answer (प्रश्न और उत्तर)</h2>
+                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <label for="language-select" class="text-gray-700 font-medium whitespace-nowrap">Select Language:</label>
+                    <select id="language-select" class="w-full sm:w-auto p-3 rounded-xl border-2 border-gray-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm">
+                        <option value="en">English</option>
+                        <option value="hi">हिन्दी</option>
+                    </select>
+                </div>
+                <div class="flex items-center space-x-4 mt-4">
+                    <select id="question-select" class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm">
+                        <!-- Questions will be populated here by JavaScript -->
+                    </select>
+                    <button id="get-answer-button" class="px-8 py-4 bg-green-800 text-white font-semibold rounded-2xl shadow-lg hover:bg-green-900 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-700 focus:ring-opacity-50">
+                        Get Answer
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Image Upload Section -->
+            <div class="mt-8 pt-6 border-t border-green-200">
+                <h2 class="text-2xl font-bold text-green-700 mb-4">Crop Image Diagnosis</h2>
+                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <input type="file" id="image-upload" accept="image/*" class="flex-grow p-3 rounded-2xl border-2 border-green-300 text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100" />
+                    <button id="diagnose-button" class="w-full sm:w-auto px-8 py-4 bg-green-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-green-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-500 focus:ring-opacity-50">
+                        Diagnose Image
+                    </button>
+                </div>
+                <div id="image-preview" class="mt-4 hidden max-w-sm mx-auto rounded-lg overflow-hidden shadow-lg border border-green-200">
+                    <img id="preview-image" src="#" alt="Image Preview" class="w-full h-auto object-cover">
+                </div>
+
+                <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-4 bg-gray-100 rounded-lg shadow-inner">
+                        <h3 class="font-bold text-lg mb-2 text-center">Example of a Healthy Leaf</h3>
+                        <img src="https://placehold.co/400x300/e0f2f1/042f2e?text=Healthy+Leaf" alt="Healthy Leaf Example" class="w-full h-auto rounded-lg" />
+                    </div>
+                    <div class="p-4 bg-gray-100 rounded-lg shadow-inner">
+                        <h3 class="font-bold text-lg mb-2 text-center">Example of a Diseased Leaf</h3>
+                        <img src="https://placehold.co/400x300/fecaca/8b0000?text=Diseased+Leaf" alt="Diseased Leaf Example" class="w-full h-auto rounded-lg" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Government Schemes Section -->
+            <div class="mt-8 pt-6 border-t border-green-200">
+                <h2 class="text-2xl font-bold text-green-700 mb-4">Government Schemes</h2>
+                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <button id="schemes-button" class="w-full sm:w-auto px-8 py-4 bg-blue-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-blue-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50">
+                        Get Farmer Schemes
+                    </button>
+                </div>
+            </div>
+            
+            <!-- New Sections Based on User Feedback -->
+            <div class="mt-8 pt-6 border-t border-green-200">
+                <h2 class="text-2xl font-bold text-green-700 mb-4">Connect with an Expert</h2>
+                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <input id="expert-query-input" type="text" placeholder="Enter your query for an expert..." class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
+                    <button id="expert-escalate-button" class="w-full sm:w-auto px-8 py-4 bg-red-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-red-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-red-500 focus:ring-opacity-50">
+                        Escalate to Expert
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-green-200">
+                <h2 class="text-2xl font-bold text-green-700 mb-4">WhatsApp Connect</h2>
+                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <input id="whatsapp-phone-input" type="tel" placeholder="Enter your WhatsApp number (with country code)" class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
+                    <button id="whatsapp-button" class="w-full sm:w-auto px-8 py-4 bg-green-500 text-white font-semibold rounded-2xl shadow-lg hover:bg-green-600 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-400 focus:ring-opacity-50">
+                        Chat on WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer / Credits -->
+        <div class="mt-8 text-center text-sm text-gray-400">
+            <p>AgriMitram - A concept by Gemini AI.</p>
+            <p class="mt-1 text-xs">Note: This application uses Gemini API for enhanced responses.</p>
+        </div>
+    </div>
+
+    <script>
+        const responseBox = document.getElementById('response-box');
+        const locationInput = document.getElementById('location-input');
+        const userInput = document.getElementById('user-input');
+        const submitButton = document.getElementById('submit-button');
+        const imageUpload = document.getElementById('image-upload');
+        const diagnoseButton = document.getElementById('diagnose-button');
+        const imagePreview = document.getElementById('image-preview');
+        const previewImage = document.getElementById('preview-image');
+        const schemesButton = document.getElementById('schemes-button');
+        const languageSelect = document.getElementById('language-select');
+        const questionSelect = document.getElementById('question-select');
+        const getAnswerButton = document.getElementById('get-answer-button');
+        const expertQueryInput = document.getElementById('expert-query-input');
+        const expertEscalateButton = document.getElementById('expert-escalate-button');
+        const whatsappPhoneInput = document.getElementById('whatsapp-phone-input');
+        const whatsappButton = document.getElementById('whatsapp-button');
+
+        const API_KEY = "AIzaSyCYw1-g-oLVX4aJCbf_cQlntfb_LoMQRDE"; // IMPORTANT: Replace with your actual Gemini API key
+        const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=" + API_KEY;
+        const RETRY_COUNT = 3;
+
+        // Data for the Q&A section in English and Hindi
+        const qaData = {
+            en: {
+                title: 'Question & Answer',
+                label: 'Select a question:',
+                questions: {
+                    'What is the best time to sow wheat?': 'Wheat is typically sown in the rabi season, from late October to December, in India. This timing is crucial for optimal growth and yield.',
+                    'How to identify fungal disease in crops?': 'Fungal diseases often appear as spots on leaves, powdery or downy growth, or rot on fruits and stems. They are usually caused by high humidity and poor air circulation.',
+                    'What is the ideal soil pH for tomatoes?': 'Tomatoes thrive in a slightly acidic soil with a pH between 6.0 and 6.8. A soil test can help you determine if amendments are needed.',
+                    'What are the benefits of using organic fertilizer?': 'Organic fertilizers improve soil structure, increase microbial activity, and provide a slow, steady release of nutrients, which is beneficial for long-term soil health.'
+                }
+            },
+            hi: {
+                title: 'प्रश्न और उत्तर',
+                label: 'एक प्रश्न चुनें:',
+                questions: {
+                    'गेहूं बोने का सबसे अच्छा समय क्या है?': 'भारत में गेहूं आमतौर पर रबी की फसल में, अक्टूबर के अंत से दिसंबर तक बोया जाता है। यह समय इष्टतम वृद्धि और उपज के लिए महत्वपूर्ण है।',
+                    'फसलों में फफूंद रोग की पहचान कैसे करें?': 'फफूंद रोग अक्सर पत्तियों पर धब्बे, पाउडर जैसी या रूखी वृद्धि, या फलों और तनों पर सड़न के रूप में दिखाई देते हैं। ये आमतौर पर उच्च आर्द्रता और खराब वायु परिसंचरण के कारण होते हैं।',
+                    'टमाटर के लिए आदर्श मिट्टी का पीएच क्या है?': 'टमाटर थोड़ी अम्लीय मिट्टी में सबसे अच्छे उगते हैं, जिनका पीएच 6.0 और 6.8 के बीच होता है। मिट्टी का परीक्षण यह निर्धारित करने में मदद कर सकता है कि सुधार की आवश्यकता है या नहीं।',
+                    'जैविक खाद के उपयोग के क्या फायदे हैं?': 'जैविक खाद मिट्टी की संरचना में सुधार करती है, सूक्ष्मजीवों की गतिविधि को बढ़ाती है, और पोषक तत्वों को धीरे-धीरे जारी करती है, जो दीर्घकालिक मिट्टी के स्वास्थ्य के लिए फायदेमंद है।'
+                }
+            }
+        };
+
+        // Function to update the Q&A section based on the selected language
+        function updateQASection(lang) {
+            const data = qaData[lang];
+            document.getElementById('qa-heading').innerText = data.title;
+            // The language label is part of the button container, so it doesn't need to be updated.
+            
+            questionSelect.innerHTML = ''; // Clear previous options
+            for (const question in data.questions) {
+                const option = document.createElement('option');
+                option.value = question;
+                option.text = question;
+                questionSelect.appendChild(option);
+            }
+        }
+
+        // Initial setup for the Q&A section
+        updateQASection('en');
+
+        languageSelect.addEventListener('change', (event) => {
+            updateQASection(event.target.value);
+        });
+
+        getAnswerButton.addEventListener('click', () => {
+            const selectedLanguage = languageSelect.value;
+            const selectedQuestion = questionSelect.value;
+            const answer = qaData[selectedLanguage].questions[selectedQuestion];
+            const answerPrefix = selectedLanguage === 'en' ? 'Answer:' : 'उत्तर:';
+            responseBox.innerHTML = `<p class="font-bold text-green-700">${answerPrefix}</p><p>${answer}</p>`;
+        });
+
+        async function fetchWithRetry(url, options, retries = RETRY_COUNT) {
+            try {
+                const response = await fetch(url, options);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return await response.json();
+            } catch (error) {
+                if (retries > 0) {
+                    const delay = Math.pow(2, RETRY_COUNT - retries) * 1000;
+                    await new Promise(res => setTimeout(res, delay));
+                    return fetchWithRetry(url, options, retries - 1);
+                } else {
+                    console.error("Fetch failed after multiple retries:", error);
+                    return null;
+                }
+            }
+        }
+
+        async function getGeminiResponse(payload) {
+            responseBox.innerHTML = `<p class="text-green-600 font-semibold loading-animation">AgriMitram is thinking</p>`;
+            const result = await fetchWithRetry(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (result && result.candidates && result.candidates.length > 0 && result.candidates[0].content && result.candidates[0].content.parts.length > 0) {
+                const text = result.candidates[0].content.parts[0].text;
+                responseBox.innerHTML = `<p>${text}</p>`;
+            } else {
+                responseBox.innerHTML = `<p class="text-red-600">Sorry, I could not get a response. Please try again.</p>`;
+            }
+        }
+
+        // General Query
+        submitButton.addEventListener('click', () => {
+            const query = userInput.value.trim();
+            const location = locationInput.value.trim() || 'your location';
+            if (query === "") {
+                responseBox.innerHTML = `<p class="text-gray-500 italic">Please enter a question to get started.</p>`;
+                return;
+            }
+
+            const prompt = `Provide a concise and direct answer to the query: "${query}" from a farmer in ${location}.`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                tools: [{ "google_search": {} }],
+                systemInstruction: { parts: [{ text: "You are AgriMitram, a knowledgeable and helpful AI assistant for farmers. Provide accurate, practical, and up-to-date advice." }] },
+            };
+            getGeminiResponse(payload);
+            userInput.value = "";
+        });
+
+        // Image Diagnosis
+        imageUpload.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    imagePreview.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                imagePreview.classList.add('hidden');
+            }
+        });
+
+        diagnoseButton.addEventListener('click', async () => {
+            const file = imageUpload.files[0];
+            if (!file) {
+                responseBox.innerHTML = `<p class="text-gray-500 italic">Please upload an image to diagnose.</p>`;
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const base64Data = e.target.result.split(',')[1];
+                const prompt = "Act as an expert plant pathologist. Analyze the provided image of a crop. Identify any potential diseases, pests, or nutritional deficiencies. Provide a clear, detailed diagnosis and suggest actionable treatment or management steps. Be specific with disease names and remedies.";
+
+                responseBox.innerHTML = `<p class="text-green-600 font-semibold loading-animation">Analyzing image</p>`;
+
+                const payload = {
+                    contents: [{
+                        parts: [
+                            { text: prompt },
+                            { inlineData: { mimeType: file.type, data: base64Data } }
+                        ]
+                    }],
+                    tools: [{ "google_search": {} }],
+                    systemInstruction: { parts: [{ text: "You are AgriMitram, an expert plant pathologist. Your goal is to accurately diagnose crop problems from images and provide helpful solutions." }] },
+                };
+
+                const result = await fetchWithRetry(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (result && result.candidates && result.candidates.length > 0 && result.candidates[0].content && result.candidates[0].content.parts.length > 0) {
+                    const text = result.candidates[0].content.parts[0].text;
+                    responseBox.innerHTML = `<p>${text}</p>`;
+                } else {
+                    responseBox.innerHTML = `<p class="text-red-600">Sorry, I could not analyze the image. Please try a different one.</p>`;
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Government Schemes
+        schemesButton.addEventListener('click', () => {
+            const prompt = "Provide a comprehensive and concise list of the latest government schemes available for farmers in India, including key features and benefits of each scheme. Include schemes like PM-KISAN, PMFBY, and PMKSY. Use a clear, bulleted format.";
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                tools: [{ "google_search": {} }],
+                systemInstruction: { parts: [{ text: "You are AgriMitram, a knowledgeable and helpful AI assistant for farmers. Provide accurate, practical, and up-to-date advice." }] },
+            };
+            getGeminiResponse(payload);
+        });
+
+        // Optional: Allow pressing Enter to submit
+        userInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                submitButton.click();
+            }
+        });
+
+        // New feature: Escalate to Expert
+        expertEscalateButton.addEventListener('click', () => {
+            const query = expertQueryInput.value.trim();
+            if (query === "") {
+                responseBox.innerHTML = `<p class="text-gray-500 italic">Please enter your expert query to escalate.</p>`;
+                return;
+            }
+            // In a real application, this would send the query to a human expert's dashboard
+            responseBox.innerHTML = `<p class="text-blue-600 font-semibold">Your query has been escalated to an expert. They will contact you shortly.</p>`;
+            expertQueryInput.value = "";
+        });
+
+        // New feature: WhatsApp Connect
+        whatsappButton.addEventListener('click', () => {
+            const phoneNumber = whatsappPhoneInput.value.trim();
+            if (phoneNumber === "") {
+                responseBox.innerHTML = `<p class="text-gray-500 italic">Please enter a valid WhatsApp number.</p>`;
+                return;
+            }
+            const whatsappUrl = `https://wa.me/${phoneNumber}?text=Hello%2C%20I%20have%20a%20question%20about%20my%20farm.`;
+            window.open(whatsappUrl, '_blank');
+            responseBox.innerHTML = `<p class="text-green-600 font-semibold">Redirecting to WhatsApp to start your chat...</p>`;
+            whatsappPhoneInput.value = "";
+        });
+    </script>
+</body>
+</html>
