@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AgriMitram: Your Farming Assistant</title>
+    <title>AgriMitram: AI Farming Assistant</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -46,10 +46,11 @@
             signInAnonymously(auth).catch((error) => console.error("Firebase Auth Error:", error));
         }
     </script>
-    
+
     <!-- Main Container -->
     <div class="bg-white rounded-3xl shadow-2xl p-6 sm:p-10 w-full max-w-2xl border-2 border-green-500">
-        <div class="flex flex-col items-center mb-6">
+        <!-- Header -->
+        <header class="flex flex-col items-center mb-6">
             <!-- New Logo -->
             <svg class="w-20 h-20 mb-2" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
@@ -73,108 +74,194 @@
             </svg>
             <h1 class="text-3xl sm:text-4xl font-bold text-green-800 text-center">AgriMitram</h1>
             <p class="text-lg text-gray-600 text-center mt-2">AI-Powered Personal Farming Assistant</p>
+        </header>
+
+        <!-- Login Section -->
+        <div id="login-page" class="flex flex-col items-center justify-center p-6 sm:p-10">
+            <h2 class="text-2xl sm:text-3xl font-bold text-green-700 mb-4">Welcome Back!</h2>
+            <p class="text-gray-600 text-center mb-6">Please log in to access your dashboard.</p>
+            <input type="text" id="login-username" placeholder="Username" class="w-full max-w-sm p-4 mb-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
+            <input type="password" id="login-password" placeholder="Password" class="w-full max-w-sm p-4 mb-6 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
+            <button id="login-button" class="w-full max-w-sm px-8 py-4 bg-green-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-green-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-500 focus:ring-opacity-50">
+                Log In
+            </button>
+            <p class="mt-4 text-gray-500 text-sm">Enter Username and Password to proceed.</p>
         </div>
 
-        <!-- Chat Interface -->
-        <div class="space-y-4">
-            <!-- AI Response Box -->
-            <div id="response-box" class="bg-green-50 p-6 rounded-2xl border border-green-200 min-h-[150px] overflow-auto shadow-inner text-gray-800 transition-all duration-300">
-                <p class="text-gray-500 italic">Hello! I'm AgriMitram, your guide to better farming. Ask me about weather, soil, crops, diseases, or government schemes!</p>
-            </div>
+        <!-- Main App Container - Hidden until login -->
+        <div id="main-app" class="hidden">
+            <!-- Navbar -->
+            <nav class="flex flex-wrap justify-center sm:justify-between items-center bg-green-700 text-white rounded-xl shadow-lg p-3 mb-6">
+                <a href="#dashboard" class="nav-link text-center px-4 py-2 hover:bg-green-800 transition-colors rounded-lg font-medium active:bg-green-900" data-page="dashboard">Dashboard</a>
+                <a href="#profile" class="nav-link text-center px-4 py-2 hover:bg-green-800 transition-colors rounded-lg font-medium" data-page="profile">Profile</a>
+                <a href="#logout" id="logout-button" class="nav-link text-center px-4 py-2 hover:bg-green-800 transition-colors rounded-lg font-medium">Logout</a>
+            </nav>
 
-            <!-- General Query Section -->
-            <div class="space-y-4">
-                <div class="flex flex-col space-y-4 sm:space-y-0 sm:flex-row sm:space-x-4">
-                    <input id="location-input" type="text" placeholder="Your Location (e.g.,Prayagraj)" class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
-                </div>
-                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
-                    <input id="user-input" type="text" placeholder="e.g., What fertilizer should I use for tomatoes?" class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
-                    <button id="submit-button" class="w-full sm:w-auto px-8 py-4 bg-green-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-green-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-500 focus:ring-opacity-50">
-                        Ask AgriMitram
-                    </button>
-                </div>
-            </div>
-
-            <!-- Q&A Section -->
-            <div class="mt-8 pt-6 border-t border-green-200">
-                <h2 class="text-2xl font-bold text-green-700 mb-4" id="qa-heading">Question & Answer (प्रश्न और उत्तर)</h2>
-                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
-                    <label for="language-select" class="text-gray-700 font-medium whitespace-nowrap">Select Language:</label>
-                    <select id="language-select" class="w-full sm:w-auto p-3 rounded-xl border-2 border-gray-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm">
-                        <option value="en">English</option>
-                        <option value="hi">हिन्दी</option>
-                    </select>
-                </div>
-                <div id="qa-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-                    <!-- Cards will be populated by JavaScript -->
-                </div>
-            </div>
-            
-            <!-- Image Upload Section -->
-            <div class="mt-8 pt-6 border-t border-green-200">
-                <h2 class="text-2xl font-bold text-green-700 mb-4">Crop Image Diagnosis</h2>
-                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
-                    <input type="file" id="image-upload" accept="image/*" class="flex-grow p-3 rounded-2xl border-2 border-green-300 text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100" />
-                    <button id="diagnose-button" class="w-full sm:w-auto px-8 py-4 bg-green-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-green-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-500 focus:ring-opacity-50">
-                        Diagnose Image
-                    </button>
-                </div>
-                <div id="image-preview" class="mt-4 hidden max-w-sm mx-auto rounded-lg overflow-hidden shadow-lg border border-green-200">
-                    <img id="preview-image" src="#" alt="Image Preview" class="w-full h-auto object-cover">
+            <!-- Dashboard Page -->
+            <div id="dashboard" class="page-content space-y-4">
+                <div class="flex flex-col items-center mb-6">
+                    <h2 class="text-3xl font-bold text-green-800 text-center">Dashboard</h2>
+                    <p class="text-lg text-gray-600 text-center mt-2">Personalized farming insights just for you.</p>
                 </div>
 
-                <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="p-4 bg-gray-100 rounded-lg shadow-inner">
-                        <h3 class="font-bold text-lg mb-2 text-center">Example of a Healthy Leaf</h3>
-                        <img src="https://placehold.co/400x300/e0f2f1/042f2e?text=Healthy+Leaf" alt="Healthy Leaf Example" class="w-full h-auto rounded-lg" />
+                <!-- AI Response Box -->
+                <div id="response-box" class="bg-green-50 p-6 rounded-2xl border border-green-200 min-h-[150px] overflow-auto shadow-inner text-gray-800 transition-all duration-300">
+                    <p class="text-gray-500 italic">Hello! I'm AgriMitram, your guide to better farming. Ask me about weather, soil, crops, diseases, or government schemes!</p>
+                </div>
+                <!-- General Query Section -->
+                <div class="space-y-4">
+                    <div class="flex flex-col space-y-4 sm:space-y-0 sm:flex-row sm:space-x-4">
+                        <input id="location-input" type="text" placeholder="Your Location (e.g., Prayagraj)" class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
                     </div>
-                    <div class="p-4 bg-gray-100 rounded-lg shadow-inner">
-                        <h3 class="font-bold text-lg mb-2 text-center">Example of a Diseased Leaf</h3>
-                        <img src="https://placehold.co/400x300/fecaca/8b0000?text=Diseased+Leaf" alt="Diseased Leaf Example" class="w-full h-auto rounded-lg" />
+                    <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                        <input id="user-input" type="text" placeholder="e.g., What fertilizer should I use for tomatoes?" class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
+                        <!-- Voice Input Button -->
+                        <button id="voice-input-button" class="w-full sm:w-auto px-6 py-4 bg-gray-300 text-gray-700 font-semibold rounded-2xl shadow-lg hover:bg-gray-400 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-gray-300 focus:ring-opacity-50">
+                           Voice Input
+                        </button>
+                        <button id="submit-button" class="w-full sm:w-auto px-8 py-4 bg-green-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-green-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-500 focus:ring-opacity-50">
+                            Ask AgriMitram
+                        </button>
                     </div>
                 </div>
-            </div>
+                
+                <!-- Weather and Market Updates Section -->
+                <div class="mt-8 pt-6 border-t border-green-200">
+                    <h2 class="text-2xl font-bold text-green-700 mb-4">Weather & Market Updates</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-blue-50 p-4 rounded-xl shadow-md border border-blue-200">
+                            <h3 class="font-bold text-lg text-blue-800 mb-2">Local Weather</h3>
+                            <p id="weather-info" class="text-blue-700">Fetching weather data...</p>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-xl shadow-md border border-yellow-200">
+                            <h3 class="font-bold text-lg text-yellow-800 mb-2">Market Prices (Mandi)</h3>
+                            <p id="market-info" class="text-yellow-700">Fetching market data...</p>
+                        </div>
+                    </div>
+                </div>
 
-            <!-- Government Schemes Section -->
-            <div class="mt-8 pt-6 border-t border-green-200">
-                <h2 class="text-2xl font-bold text-green-700 mb-4">Government Schemes</h2>
-                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
-                    <button id="schemes-button" class="w-full sm:w-auto px-8 py-4 bg-blue-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-blue-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50">
-                        Get Farmer Schemes
+                <!-- Q&A Section -->
+                <div class="mt-8 pt-6 border-t border-green-200">
+                    <h2 class="text-2xl font-bold text-green-700 mb-4" id="qa-heading">Question & Answer (प्रश्न और उत्तर)</h2>
+                    <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                        <label for="language-select" class="text-gray-700 font-medium whitespace-nowrap">Select Language:</label>
+                        <select id="language-select" class="w-full sm:w-auto p-3 rounded-xl border-2 border-gray-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm">
+                            <option value="en">English</option>
+                            <option value="hi">हिन्दी</option>
+                        </select>
+                    </div>
+                    <div id="qa-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                        <!-- Cards will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Image Upload Section -->
+                <div class="mt-8 pt-6 border-t border-green-200">
+                    <h2 class="text-2xl font-bold text-green-700 mb-4">Crop Image Diagnosis</h2>
+                    <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                        <input type="file" id="image-upload" accept="image/*" class="flex-grow p-3 rounded-2xl border-2 border-green-300 text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100" />
+                        <button id="diagnose-button" class="w-full sm:w-auto px-8 py-4 bg-green-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-green-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-500 focus:ring-opacity-50">
+                            Diagnose Image
+                        </button>
+                    </div>
+                    <div id="image-preview" class="mt-4 hidden max-w-sm mx-auto rounded-lg overflow-hidden shadow-lg border border-green-200">
+                        <img id="preview-image" src="#" alt="Image Preview" class="w-full h-auto object-cover">
+                    </div>
+                    <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 bg-gray-100 rounded-lg shadow-inner">
+                            <h3 class="font-bold text-lg mb-2 text-center">Example of a Healthy Leaf</h3>
+                            <img src="https://placehold.co/400x300/e0f2f1/042f2e?text=Healthy+Leaf" alt="Healthy Leaf Example" class="w-full h-auto rounded-lg" />
+                        </div>
+                        <div class="p-4 bg-gray-100 rounded-lg shadow-inner">
+                            <h3 class="font-bold text-lg mb-2 text-center">Example of a Diseased Leaf</h3>
+                            <img src="https://placehold.co/400x300/fecaca/8b0000?text=Diseased+Leaf" alt="Diseased Leaf Example" class="w-full h-auto rounded-lg" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Government Schemes Section -->
+                <div class="mt-8 pt-6 border-t border-green-200">
+                    <h2 class="text-2xl font-bold text-green-700 mb-4">Government Schemes</h2>
+                    <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                        <button id="schemes-button" class="w-full sm:w-auto px-8 py-4 bg-blue-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-blue-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50">
+                            Get Farmer Schemes
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- New Sections Based on User Feedback -->
+                <div class="mt-8 pt-6 border-t border-green-200">
+                    <h2 class="text-2xl font-bold text-green-700 mb-4">Connect with an Expert</h2>
+                    <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                        <input id="expert-query-input" type="text" placeholder="Enter your query for an expert..." class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
+                        <button id="expert-escalate-button" class="w-full sm:w-auto px-8 py-4 bg-red-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-red-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-red-500 focus:ring-opacity-50">
+                            Escalate to Expert
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-green-200">
+                    <h2 class="text-2xl font-bold text-green-700 mb-4">WhatsApp Connect</h2>
+                    <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                        <input id="whatsapp-phone-input" type="tel" placeholder="Enter your WhatsApp number" class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
+                        <button id="whatsapp-button" class="w-full sm:w-auto px-8 py-4 bg-green-500 text-white font-semibold rounded-2xl shadow-lg hover:bg-green-600 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-400 focus:ring-opacity-50">
+                            Chat on WhatsApp
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Instant Notifications Section -->
+                <div class="mt-8 pt-6 border-t border-green-200">
+                    <h2 class="text-2xl font-bold text-green-700 mb-4">Instant Notifications</h2>
+                    <p class="text-gray-700 mb-4">Get push notifications on your device for important updates like weather warnings or pest outbreaks.</p>
+                    <button id="notifications-button" class="w-full sm:w-auto px-8 py-4 bg-purple-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-purple-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-purple-500 focus:ring-opacity-50">
+                        Subscribe to Notifications
                     </button>
                 </div>
             </div>
-            
-            <!-- New Sections Based on User Feedback -->
-            <div class="mt-8 pt-6 border-t border-green-200">
-                <h2 class="text-2xl font-bold text-green-700 mb-4">Connect with an Expert</h2>
-                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
-                    <input id="expert-query-input" type="text" placeholder="Enter your query for an expert..." class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
-                    <button id="expert-escalate-button" class="w-full sm:w-auto px-8 py-4 bg-red-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-red-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-red-500 focus:ring-opacity-50">
-                        Escalate to Expert
-                    </button>
-                </div>
-            </div>
 
-            <div class="mt-8 pt-6 border-t border-green-200">
-                <h2 class="text-2xl font-bold text-green-700 mb-4">WhatsApp Connect</h2>
-                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
-                    <input id="whatsapp-phone-input" type="tel" placeholder="Enter your WhatsApp number (with country code)" class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
-                    <button id="whatsapp-button" class="w-full sm:w-auto px-8 py-4 bg-green-500 text-white font-semibold rounded-2xl shadow-lg hover:bg-green-600 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-400 focus:ring-opacity-50">
-                        Chat on WhatsApp
-                    </button>
+            <!-- Profile Page -->
+            <div id="profile" class="page-content space-y-6 hidden">
+                <div class="flex flex-col items-center mb-6">
+                    <h2 class="text-3xl font-bold text-green-800 text-center">User Profile</h2>
+                    <p class="text-lg text-gray-600 text-center mt-2">View and edit your personal information.</p>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200 shadow-inner">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-6">
+                        <div class="w-24 h-24 rounded-full bg-green-200 flex items-center justify-center text-green-800 font-bold text-4xl">
+                            U
+                        </div>
+                        <div>
+                            <p class="text-xl font-semibold">Username: <span id="profile-username" class="font-normal text-gray-700"></span></p>
+                            <p class="text-md font-medium text-gray-600 mt-1">Location: <span id="profile-location" class="font-normal text-gray-500">Not set</span></p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Footer / Credits -->
         <div class="mt-8 text-center text-sm text-gray-400">
-            <p>AgriMitram - AI Powered Personal Farming Assistant </p>
-            <p class="mt-1 text-xs">Designed by: Abhishek Gupta</p>
+            <p>AgriMitram - AI Powered Personal Farming Assistant.</p>
+            <p class="mt-1 text-xs">Designed by : Abhishek Gupta</p>
         </div>
     </div>
 
     <script>
+        const loginPage = document.getElementById('login-page');
+        const mainApp = document.getElementById('main-app');
+        const loginButton = document.getElementById('login-button');
+        const logoutButton = document.getElementById('logout-button');
+        const loginUsernameInput = document.getElementById('login-username');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pageContents = document.querySelectorAll('.page-content');
+        const profileUsernameSpan = document.getElementById('profile-username');
+        const profileLocationSpan = document.getElementById('profile-location');
+        const weatherInfo = document.getElementById('weather-info');
+        const marketInfo = document.getElementById('market-info');
+        const notificationsButton = document.getElementById('notifications-button');
+        const voiceInputButton = document.getElementById('voice-input-button');
+        
         const responseBox = document.getElementById('response-box');
         const locationInput = document.getElementById('location-input');
         const userInput = document.getElementById('user-input');
@@ -203,7 +290,11 @@
                     'What is the best time to sow wheat?': 'Wheat is typically sown in the rabi season, from late October to December, in India. This timing is crucial for optimal growth and yield.',
                     'How to identify fungal disease in crops?': 'Fungal diseases often appear as spots on leaves, powdery or downy growth, or rot on fruits and stems. They are usually caused by high humidity and poor air circulation.',
                     'What is the ideal soil pH for tomatoes?': 'Tomatoes thrive in a slightly acidic soil with a pH between 6.0 and 6.8. A soil test can help you determine if amendments are needed.',
-                    'What are the benefits of using organic fertilizer?': 'Organic fertilizers improve soil structure, increase microbial activity, and provide a slow, steady release of nutrients, which is beneficial for long-term soil health.'
+                    'What are the benefits of using organic fertilizer?': 'Organic fertilizers improve soil structure, increase microbial activity, and provide a slow, steady release of nutrients, which is beneficial for long-term soil health.',
+                    'How often should I irrigate my crops?': 'The frequency of irrigation depends on the crop type, soil type, and weather conditions. Generally, it is best to irrigate when the top few inches of soil feel dry to the touch.',
+                    'What are common pests for corn?': 'Common corn pests include corn earworm, cutworms, and aphids. Integrated pest management (IPM) strategies can help control them effectively.',
+                    'How to manage weeds in my field?': 'Weeds can be managed through a combination of manual removal, mechanical cultivation, and using appropriate herbicides. Timely management is key to preventing crop yield loss.',
+                    'What are the benefits of crop rotation?': 'Crop rotation helps prevent the buildup of specific pests and diseases in the soil, improves soil fertility, and reduces the need for chemical inputs.'
                 }
             },
             hi: {
@@ -212,12 +303,71 @@
                     'गेहूं बोने का सबसे अच्छा समय क्या है?': 'भारत में गेहूं आमतौर पर रबी की फसल में, अक्टूबर के अंत से दिसंबर तक बोया जाता है। यह समय इष्टतम वृद्धि और उपज के लिए महत्वपूर्ण है।',
                     'फसलों में फफूंद रोग की पहचान कैसे करें?': 'फफूंद रोग अक्सर पत्तियों पर धब्बे, पाउडर जैसी या रूखी वृद्धि, या फलों और तनों पर सड़न के रूप में दिखाई देते हैं। ये आमतौर पर उच्च आर्द्रता और खराब वायु परिसंचरण के कारण होते हैं।',
                     'टमाटर के लिए आदर्श मिट्टी का पीएच क्या है?': 'टमाटर थोड़ी अम्लीय मिट्टी में सबसे अच्छे उगते हैं, जिनका पीएच 6.0 और 6.8 के बीच होता है। मिट्टी का परीक्षण यह निर्धारित करने में मदद कर सकता है कि सुधार की आवश्यकता है या नहीं।',
-                    'जैविक खाद के उपयोग के क्या फायदे हैं?': 'जैविक खाद मिट्टी की संरचना में सुधार करती है, सूक्ष्मजीवों की गतिविधि को बढ़ाती है, और पोषक तत्वों को धीरे-धीरे जारी करती है, जो दीर्घकालिक मिट्टी के स्वास्थ्य के लिए फायदेमंद है।'
+                    'जैविक खाद के उपयोग के क्या फायदे हैं?': 'जैविक खाद मिट्टी की संरचना में सुधार करती है, सूक्ष्मजीवों की गतिविधि को बढ़ाती है, और पोषक तत्वों को धीरे-धीरे जारी करती है, जो दीर्घकालिक मिट्टी के स्वास्थ्य के लिए फायदेमंद है।',
+                    'मुझे अपनी फसलों को कितनी बार पानी देना चाहिए?': 'सिंचाई की आवृत्ति फसल के प्रकार, मिट्टी के प्रकार और मौसम की स्थिति पर निर्भर करती है। आम तौर पर, जब मिट्टी के ऊपरी कुछ इंच छूने पर सूखे महसूस हों, तो सिंचाई करना सबसे अच्छा होता है।',
+                    'मक्का के लिए सामान्य कीट कौन से हैं?': 'मक्का के सामान्य कीटों में कॉर्न इयरवर्म, कटवर्म और एफिड्स शामिल हैं। एकीकृत कीट प्रबंधन (आईपीएम) रणनीतियाँ उन्हें प्रभावी ढंग से नियंत्रित करने में मदद कर सकती हैं।',
+                    'मैं अपने खेत में खरपतवारों का प्रबंधन कैसे करूं?': 'खरपतवारों का प्रबंधन हाथ से हटाने, यांत्रिक खेती और उचित शाकनाशियों का उपयोग करके किया जा सकता है। फसल की उपज के नुकसान को रोकने के लिए समय पर प्रबंधन महत्वपूर्ण है।',
+                    'फसल चक्रण के क्या फायदे हैं?': 'फसल चक्रण मिट्टी में विशिष्ट कीटों और बीमारियों के निर्माण को रोकने में मदद करता है, मिट्टी की उर्वरता में सुधार करता है, और रासायनिक इनपुट की आवश्यकता को कम करता है।'
                 }
             }
         };
 
-        // Function to update the Q&A section based on the selected language
+        // Navigation and Login Logic
+        loginButton.addEventListener('click', () => {
+            const username = loginUsernameInput.value.trim();
+            if (username) {
+                localStorage.setItem('agri_user', username);
+                showMainApp();
+            }
+        });
+
+        logoutButton.addEventListener('click', () => {
+            localStorage.removeItem('agri_user');
+            loginPage.classList.remove('hidden');
+            mainApp.classList.add('hidden');
+            responseBox.innerHTML = `<p class="text-gray-500 italic">Hello! I'm AgriMitram, your guide to better farming. Ask me about weather, soil, crops, diseases, or government schemes!</p>`;
+        });
+
+        function showPage(pageId) {
+            pageContents.forEach(page => {
+                if (page.id === pageId) {
+                    page.classList.remove('hidden');
+                } else {
+                    page.classList.add('hidden');
+                }
+            });
+            navLinks.forEach(link => {
+                link.classList.remove('active:bg-green-900', 'bg-green-800');
+                if (link.getAttribute('data-page') === pageId) {
+                    link.classList.add('active:bg-green-900', 'bg-green-800');
+                }
+            });
+        }
+
+        function showMainApp() {
+            loginPage.classList.add('hidden');
+            mainApp.classList.remove('hidden');
+            const username = localStorage.getItem('agri_user');
+            profileUsernameSpan.innerText = username;
+            showPage('dashboard');
+        }
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const pageId = link.getAttribute('data-page');
+                if (pageId) {
+                    showPage(pageId);
+                }
+            });
+        });
+
+        // Check for existing login on page load
+        if (localStorage.getItem('agri_user')) {
+            showMainApp();
+        }
+
+        // Functions for core app features (Unchanged from previous versions)
         function updateQASection(lang) {
             const data = qaData[lang];
             document.getElementById('qa-heading').innerText = data.title;
@@ -235,7 +385,6 @@
             }
         }
 
-        // Initial setup for the Q&A section
         updateQASection('en');
 
         languageSelect.addEventListener('change', (event) => {
@@ -271,13 +420,21 @@
 
             if (result && result.candidates && result.candidates.length > 0 && result.candidates[0].content && result.candidates[0].content.parts.length > 0) {
                 const text = result.candidates[0].content.parts[0].text;
-                responseBox.innerHTML = `<p>${text}</p>`;
+                
+                // New logic for structured output
+                const formattedResponse = text.split('\n').map(line => {
+                    if (line.startsWith('*')) {
+                        return `<li class="ml-4">${line.substring(1).trim()}</li>`;
+                    }
+                    return `<p>${line}</p>`;
+                }).join('');
+
+                responseBox.innerHTML = `<div class="space-y-4"><h3 class="font-bold text-green-800 text-lg">Answer:</h3><ul class="list-disc list-inside">${formattedResponse}</ul></div>`;
             } else {
                 responseBox.innerHTML = `<p class="text-red-600">Sorry, I could not get a response. Please try again.</p>`;
             }
         }
 
-        // General Query
         submitButton.addEventListener('click', () => {
             const query = userInput.value.trim();
             const location = locationInput.value.trim() || 'your location';
@@ -296,7 +453,6 @@
             userInput.value = "";
         });
 
-        // Image Diagnosis
         imageUpload.addEventListener('change', (event) => {
             const file = event.target.files[0];
             if (file) {
@@ -344,7 +500,15 @@
 
                 if (result && result.candidates && result.candidates.length > 0 && result.candidates[0].content && result.candidates[0].content.parts.length > 0) {
                     const text = result.candidates[0].content.parts[0].text;
-                    responseBox.innerHTML = `<p>${text}</p>`;
+                    
+                    const formattedResponse = text.split('\n').map(line => {
+                        if (line.startsWith('*')) {
+                            return `<li class="ml-4">${line.substring(1).trim()}</li>`;
+                        }
+                        return `<p>${line}</p>`;
+                    }).join('');
+
+                    responseBox.innerHTML = `<div class="space-y-4"><h3 class="font-bold text-green-800 text-lg">Diagnosis:</h3><ul class="list-disc list-inside">${formattedResponse}</ul></div>`;
                 } else {
                     responseBox.innerHTML = `<p class="text-red-600">Sorry, I could not analyze the image. Please try a different one.</p>`;
                 }
@@ -352,9 +516,8 @@
             reader.readAsDataURL(file);
         });
 
-        // Government Schemes
         schemesButton.addEventListener('click', () => {
-            const prompt = "Provide a comprehensive and concise list of the latest government schemes available for farmers in India, including key features and benefits of each scheme. Include schemes like PM-KISAN, PMFBY, and PMKSY. Use a clear, bulleted format.";
+            const prompt = "Provide a comprehensive and concise list of the latest government schemes available for farmers in India, including key features and benefits of each scheme. Use a clear, bulleted format.";
 
             const payload = {
                 contents: [{ parts: [{ text: prompt }] }],
@@ -364,26 +527,22 @@
             getGeminiResponse(payload);
         });
 
-        // Optional: Allow pressing Enter to submit
         userInput.addEventListener('keydown', (event) => {
             if (event.key === 'Enter') {
                 submitButton.click();
             }
         });
 
-        // New feature: Escalate to Expert
         expertEscalateButton.addEventListener('click', () => {
             const query = expertQueryInput.value.trim();
             if (query === "") {
                 responseBox.innerHTML = `<p class="text-gray-500 italic">Please enter your expert query to escalate.</p>`;
                 return;
             }
-            // In a real application, this would send the query to a human expert's dashboard
             responseBox.innerHTML = `<p class="text-blue-600 font-semibold">Your query has been escalated to an expert. They will contact you shortly.</p>`;
             expertQueryInput.value = "";
         });
 
-        // New feature: WhatsApp Connect
         whatsappButton.addEventListener('click', () => {
             const phoneNumber = whatsappPhoneInput.value.trim();
             if (phoneNumber === "") {
@@ -395,6 +554,23 @@
             responseBox.innerHTML = `<p class="text-green-600 font-semibold">Redirecting to WhatsApp to start your chat...</p>`;
             whatsappPhoneInput.value = "";
         });
+        
+        notificationsButton.addEventListener('click', () => {
+            responseBox.innerHTML = `<p class="text-purple-600 font-semibold">You have successfully subscribed to instant notifications. We will send you important alerts related to farming.</p>`;
+        });
+        
+        voiceInputButton.addEventListener('click', () => {
+            responseBox.innerHTML = `<p class="text-gray-500 italic">Voice input is not yet fully implemented, but this button will enable you to speak your query directly in a future version!</p>`;
+        });
+
+        // Placeholder for weather and market data
+        function fetchWeatherAndMarketData() {
+            weatherInfo.innerText = 'Current temp: 28°C, Light rain expected. Wind: 5 km/h.';
+            marketInfo.innerText = 'Potato: ₹950/quintal, Onion: ₹1350/quintal. Trends: Stable.';
+        }
+
+        document.addEventListener('DOMContentLoaded', fetchWeatherAndMarketData);
+
     </script>
 </body>
 </html>
