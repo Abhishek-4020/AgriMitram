@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AgriMitram: AI Farming Assistant</title>
+    <title>AgriMitram: Your Farming Assistant</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
         body {
@@ -48,7 +50,7 @@
     </script>
 
     <!-- Main Container -->
-    <div class="bg-white rounded-3xl shadow-2xl p-6 sm:p-10 w-full max-w-2xl border-2 border-green-500">
+    <div class="w-full md:w-2/3 lg:w-1/2">
         <!-- Header -->
         <header class="flex flex-col items-center mb-6">
             <!-- New Logo -->
@@ -90,13 +92,25 @@
 
         <!-- Main App Container - Hidden until login -->
         <div id="main-app" class="hidden">
-            <!-- Navbar -->
-            <nav class="flex flex-wrap justify-center sm:justify-between items-center bg-green-700 text-white rounded-xl shadow-lg p-3 mb-6">
-                <a href="#dashboard" class="nav-link text-center px-4 py-2 hover:bg-green-800 transition-colors rounded-lg font-medium active:bg-green-900" data-page="dashboard">Dashboard</a>
-                <a href="#profile" class="nav-link text-center px-4 py-2 hover:bg-green-800 transition-colors rounded-lg font-medium" data-page="profile">Profile</a>
-                <a href="#logout" id="logout-button" class="nav-link text-center px-4 py-2 hover:bg-green-800 transition-colors rounded-lg font-medium">Logout</a>
+            <!-- New Hamburger Menu and Navigation -->
+            <button id="menu-button" class="absolute top-4 right-4 text-green-700 text-3xl z-50">
+                <i class="fas fa-bars"></i>
+            </button>
+            <nav id="full-nav" class="fixed inset-0 bg-green-800 bg-opacity-95 text-white flex flex-col items-center justify-center space-y-8 z-40 hidden">
+                <button id="close-menu-button" class="absolute top-4 right-4 text-white text-3xl z-50">
+                    <i class="fas fa-times"></i>
+                </button>
+                <a href="#dashboard" class="nav-link text-3xl font-bold text-white hover:text-green-200 transition-colors" data-page="dashboard">Dashboard</a>
+                <a href="#qa-section" class="nav-link text-3xl font-bold text-white hover:text-green-200 transition-colors" data-page="qa-section">Q&A</a>
+                <a href="#image-diagnosis" class="nav-link text-3xl font-bold text-white hover:text-green-200 transition-colors" data-page="image-diagnosis">Image Diagnosis</a>
+                <a href="#schemes-section" class="nav-link text-3xl font-bold text-white hover:text-green-200 transition-colors" data-page="schemes-section">Gov. Schemes</a>
+                <a href="#expert-connect" class="nav-link text-3xl font-bold text-white hover:text-green-200 transition-colors" data-page="expert-connect">Connect with Expert</a>
+                <a href="#whatsapp-connect" class="nav-link text-3xl font-bold text-white hover:text-green-200 transition-colors" data-page="whatsapp-connect">WhatsApp Connect</a>
+                <a href="#profile" class="nav-link text-3xl font-bold text-white hover:text-green-200 transition-colors" data-page="profile">Profile</a>
+                <a href="#logout" id="logout-button" class="nav-link text-3xl font-bold text-white hover:text-green-200 transition-colors">Logout</a>
             </nav>
 
+            <!-- Pages -->
             <!-- Dashboard Page -->
             <div id="dashboard" class="page-content space-y-4">
                 <div class="flex flex-col items-center mb-6">
@@ -140,76 +154,6 @@
                     </div>
                 </div>
 
-                <!-- Q&A Section -->
-                <div class="mt-8 pt-6 border-t border-green-200">
-                    <h2 class="text-2xl font-bold text-green-700 mb-4" id="qa-heading">Question & Answer (प्रश्न और उत्तर)</h2>
-                    <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
-                        <label for="language-select" class="text-gray-700 font-medium whitespace-nowrap">Select Language:</label>
-                        <select id="language-select" class="w-full sm:w-auto p-3 rounded-xl border-2 border-gray-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm">
-                            <option value="en">English</option>
-                            <option value="hi">हिन्दी</option>
-                        </select>
-                    </div>
-                    <div id="qa-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-                        <!-- Cards will be populated by JavaScript -->
-                    </div>
-                </div>
-                
-                <!-- Image Upload Section -->
-                <div class="mt-8 pt-6 border-t border-green-200">
-                    <h2 class="text-2xl font-bold text-green-700 mb-4">Crop Image Diagnosis</h2>
-                    <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
-                        <input type="file" id="image-upload" accept="image/*" class="flex-grow p-3 rounded-2xl border-2 border-green-300 text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100" />
-                        <button id="diagnose-button" class="w-full sm:w-auto px-8 py-4 bg-green-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-green-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-500 focus:ring-opacity-50">
-                            Diagnose Image
-                        </button>
-                    </div>
-                    <div id="image-preview" class="mt-4 hidden max-w-sm mx-auto rounded-lg overflow-hidden shadow-lg border border-green-200">
-                        <img id="preview-image" src="#" alt="Image Preview" class="w-full h-auto object-cover">
-                    </div>
-                    <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="p-4 bg-gray-100 rounded-lg shadow-inner">
-                            <h3 class="font-bold text-lg mb-2 text-center">Example of a Healthy Leaf</h3>
-                            <img src="https://placehold.co/400x300/e0f2f1/042f2e?text=Healthy+Leaf" alt="Healthy Leaf Example" class="w-full h-auto rounded-lg" />
-                        </div>
-                        <div class="p-4 bg-gray-100 rounded-lg shadow-inner">
-                            <h3 class="font-bold text-lg mb-2 text-center">Example of a Diseased Leaf</h3>
-                            <img src="https://placehold.co/400x300/fecaca/8b0000?text=Diseased+Leaf" alt="Diseased Leaf Example" class="w-full h-auto rounded-lg" />
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Government Schemes Section -->
-                <div class="mt-8 pt-6 border-t border-green-200">
-                    <h2 class="text-2xl font-bold text-green-700 mb-4">Government Schemes</h2>
-                    <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
-                        <button id="schemes-button" class="w-full sm:w-auto px-8 py-4 bg-blue-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-blue-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50">
-                            Get Farmer Schemes
-                        </button>
-                    </div>
-                </div>
-                
-                <!-- New Sections Based on User Feedback -->
-                <div class="mt-8 pt-6 border-t border-green-200">
-                    <h2 class="text-2xl font-bold text-green-700 mb-4">Connect with an Expert</h2>
-                    <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
-                        <input id="expert-query-input" type="text" placeholder="Enter your query for an expert..." class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
-                        <button id="expert-escalate-button" class="w-full sm:w-auto px-8 py-4 bg-red-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-red-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-red-500 focus:ring-opacity-50">
-                            Escalate to Expert
-                        </button>
-                    </div>
-                </div>
-
-                <div class="mt-8 pt-6 border-t border-green-200">
-                    <h2 class="text-2xl font-bold text-green-700 mb-4">WhatsApp Connect</h2>
-                    <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
-                        <input id="whatsapp-phone-input" type="tel" placeholder="Enter your WhatsApp number" class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
-                        <button id="whatsapp-button" class="w-full sm:w-auto px-8 py-4 bg-green-500 text-white font-semibold rounded-2xl shadow-lg hover:bg-green-600 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-400 focus:ring-opacity-50">
-                            Chat on WhatsApp
-                        </button>
-                    </div>
-                </div>
-
                 <!-- Instant Notifications Section -->
                 <div class="mt-8 pt-6 border-t border-green-200">
                     <h2 class="text-2xl font-bold text-green-700 mb-4">Instant Notifications</h2>
@@ -217,6 +161,112 @@
                     <button id="notifications-button" class="w-full sm:w-auto px-8 py-4 bg-purple-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-purple-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-purple-500 focus:ring-opacity-50">
                         Subscribe to Notifications
                     </button>
+                </div>
+            </div>
+
+            <!-- Q&A Section Page -->
+            <div id="qa-section" class="page-content space-y-4 hidden">
+                <div class="flex flex-col items-center mb-6">
+                    <h2 class="text-3xl font-bold text-green-800 text-center" id="qa-heading">Question & Answer</h2>
+                    <p class="text-lg text-gray-600 text-center mt-2">Get quick answers to common farming queries.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <label for="language-select" class="text-gray-700 font-medium whitespace-nowrap">Select Language:</label>
+                    <select id="language-select" class="w-full sm:w-auto p-3 rounded-xl border-2 border-gray-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm">
+                        <option value="en">English</option>
+                        <option value="hi">हिन्दी</option>
+                    </select>
+                </div>
+                <div id="qa-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                    <!-- Cards will be populated by JavaScript -->
+                </div>
+                <!-- AI Response Box for Q&A -->
+                <div id="qa-response-box" class="bg-green-50 p-6 rounded-2xl border border-green-200 min-h-[150px] overflow-auto shadow-inner text-gray-800 transition-all duration-300 mt-4">
+                    <p class="text-gray-500 italic">Select a question to get an answer.</p>
+                </div>
+            </div>
+
+            <!-- Image Diagnosis Page -->
+            <div id="image-diagnosis" class="page-content space-y-4 hidden">
+                <div class="flex flex-col items-center mb-6">
+                    <h2 class="text-3xl font-bold text-green-800 text-center">Crop Image Diagnosis</h2>
+                    <p class="text-lg text-gray-600 text-center mt-2">Upload a photo of your crop for instant diagnosis.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <input type="file" id="image-upload" accept="image/*" class="flex-grow p-3 rounded-2xl border-2 border-green-300 text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100" />
+                    <button id="diagnose-button" class="w-full sm:w-auto px-8 py-4 bg-green-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-green-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-500 focus:ring-opacity-50">
+                        Diagnose Image
+                    </button>
+                </div>
+                <div id="image-preview" class="mt-4 hidden max-w-sm mx-auto rounded-lg overflow-hidden shadow-lg border border-green-200">
+                    <img id="preview-image" src="#" alt="Image Preview" class="w-full h-auto object-cover">
+                </div>
+                <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-4 bg-gray-100 rounded-lg shadow-inner">
+                        <h3 class="font-bold text-lg mb-2 text-center">Example of a Healthy Leaf</h3>
+                        <img src="https://placehold.co/400x300/e0f2f1/042f2e?text=Healthy+Leaf" alt="Healthy Leaf Example" class="w-full h-auto rounded-lg" />
+                    </div>
+                    <div class="p-4 bg-gray-100 rounded-lg shadow-inner">
+                        <h3 class="font-bold text-lg mb-2 text-center">Example of a Diseased Leaf</h3>
+                        <img src="https://placehold.co/400x300/fecaca/8b0000?text=Diseased+Leaf" alt="Diseased Leaf Example" class="w-full h-auto rounded-lg" />
+                    </div>
+                </div>
+                <!-- AI Response Box for Diagnosis -->
+                <div id="diagnosis-response-box" class="bg-green-50 p-6 rounded-2xl border border-green-200 min-h-[150px] overflow-auto shadow-inner text-gray-800 transition-all duration-300 mt-4">
+                    <p class="text-gray-500 italic">Your diagnosis will appear here after uploading an image.</p>
+                </div>
+            </div>
+
+            <!-- Government Schemes Page -->
+            <div id="schemes-section" class="page-content space-y-4 hidden">
+                <div class="flex flex-col items-center mb-6">
+                    <h2 class="text-3xl font-bold text-green-800 text-center">Government Schemes</h2>
+                    <p class="text-lg text-gray-600 text-center mt-2">Get up-to-date information on government programs for farmers.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <button id="schemes-button" class="w-full px-8 py-4 bg-blue-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-blue-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50">
+                        Get Farmer Schemes
+                    </button>
+                </div>
+                <!-- AI Response Box for Schemes -->
+                <div id="schemes-response-box" class="bg-green-50 p-6 rounded-2xl border border-green-200 min-h-[150px] overflow-auto shadow-inner text-gray-800 transition-all duration-300 mt-4">
+                    <p class="text-gray-500 italic">Information about government schemes will appear here.</p>
+                </div>
+            </div>
+            
+            <!-- Expert Connect Page -->
+            <div id="expert-connect" class="page-content space-y-4 hidden">
+                <div class="flex flex-col items-center mb-6">
+                    <h2 class="text-3xl font-bold text-green-800 text-center">Connect with an Expert</h2>
+                    <p class="text-lg text-gray-600 text-center mt-2">Escalate your query to a human expert for a reliable solution.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <input id="expert-query-input" type="text" placeholder="Enter your query for an expert..." class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
+                    <button id="expert-escalate-button" class="w-full sm:w-auto px-8 py-4 bg-red-600 text-white font-semibold rounded-2xl shadow-lg hover:bg-red-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-red-500 focus:ring-opacity-50">
+                        Escalate to Expert
+                    </button>
+                </div>
+                <!-- Response Box for Expert Connect -->
+                <div id="expert-response-box" class="bg-green-50 p-6 rounded-2xl border border-green-200 min-h-[150px] overflow-auto shadow-inner text-gray-800 transition-all duration-300 mt-4">
+                    <p class="text-gray-500 italic">Your query status will appear here after escalation.</p>
+                </div>
+            </div>
+
+            <!-- WhatsApp Connect Page -->
+            <div id="whatsapp-connect" class="page-content space-y-4 hidden">
+                <div class="flex flex-col items-center mb-6">
+                    <h2 class="text-3xl font-bold text-green-800 text-center">WhatsApp Connect</h2>
+                    <p class="text-lg text-gray-600 text-center mt-2">Chat with AgriMitram directly on WhatsApp for convenience.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <input id="whatsapp-phone-input" type="tel" placeholder="Enter your WhatsApp number" class="flex-grow p-4 rounded-2xl border-2 border-green-300 focus:border-green-500 focus:outline-none transition-colors duration-200 shadow-sm" />
+                    <button id="whatsapp-button" class="w-full sm:w-auto px-8 py-4 bg-green-500 text-white font-semibold rounded-2xl shadow-lg hover:bg-green-600 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-400 focus:ring-opacity-50">
+                        Chat on WhatsApp
+                    </button>
+                </div>
+                <!-- Response Box for WhatsApp Connect -->
+                <div id="whatsapp-response-box" class="bg-green-50 p-6 rounded-2xl border border-green-200 min-h-[150px] overflow-auto shadow-inner text-gray-800 transition-all duration-300 mt-4">
+                    <p class="text-gray-500 italic">Click the button to open WhatsApp and start a conversation.</p>
                 </div>
             </div>
 
@@ -243,7 +293,7 @@
         <!-- Footer / Credits -->
         <div class="mt-8 text-center text-sm text-gray-400">
             <p>AgriMitram - AI Powered Personal Farming Assistant.</p>
-            <p class="mt-1 text-xs">Designed by : Abhishek Gupta</p>
+            <p class="mt-1 text-xs">Designed By: Abhishek Gupta</p>
         </div>
     </div>
 
@@ -253,7 +303,10 @@
         const loginButton = document.getElementById('login-button');
         const logoutButton = document.getElementById('logout-button');
         const loginUsernameInput = document.getElementById('login-username');
-        const navLinks = document.querySelectorAll('.nav-link');
+        const menuButton = document.getElementById('menu-button');
+        const closeMenuButton = document.getElementById('close-menu-button');
+        const fullNav = document.getElementById('full-nav');
+        const navLinks = document.querySelectorAll('#full-nav .nav-link');
         const pageContents = document.querySelectorAll('.page-content');
         const profileUsernameSpan = document.getElementById('profile-username');
         const profileLocationSpan = document.getElementById('profile-location');
@@ -266,17 +319,26 @@
         const locationInput = document.getElementById('location-input');
         const userInput = document.getElementById('user-input');
         const submitButton = document.getElementById('submit-button');
+        
         const imageUpload = document.getElementById('image-upload');
         const diagnoseButton = document.getElementById('diagnose-button');
         const imagePreview = document.getElementById('image-preview');
         const previewImage = document.getElementById('preview-image');
+        
         const schemesButton = document.getElementById('schemes-button');
+        
         const languageSelect = document.getElementById('language-select');
         const qaCardsContainer = document.getElementById('qa-cards');
         const expertQueryInput = document.getElementById('expert-query-input');
         const expertEscalateButton = document.getElementById('expert-escalate-button');
         const whatsappPhoneInput = document.getElementById('whatsapp-phone-input');
         const whatsappButton = document.getElementById('whatsapp-button');
+
+        const qaResponseBox = document.getElementById('qa-response-box');
+        const diagnosisResponseBox = document.getElementById('diagnosis-response-box');
+        const schemesResponseBox = document.getElementById('schemes-response-box');
+        const expertResponseBox = document.getElementById('expert-response-box');
+        const whatsappResponseBox = document.getElementById('whatsapp-response-box');
 
         const API_KEY = "AIzaSyCYw1-g-oLVX4aJCbf_cQlntfb_LoMQRDE"; // IMPORTANT: Replace with your actual Gemini API key
         const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=" + API_KEY;
@@ -325,7 +387,13 @@
             localStorage.removeItem('agri_user');
             loginPage.classList.remove('hidden');
             mainApp.classList.add('hidden');
-            responseBox.innerHTML = `<p class="text-gray-500 italic">Hello! I'm AgriMitram, your guide to better farming. Ask me about weather, soil, crops, diseases, or government schemes!</p>`;
+            // Reset all response boxes
+            const allResponseBoxes = document.querySelectorAll('.page-content .bg-green-50');
+            allResponseBoxes.forEach(box => {
+                 box.innerHTML = `<p class="text-gray-500 italic">Your response will appear here.</p>`;
+            });
+             responseBox.innerHTML = `<p class="text-gray-500 italic">Hello! I'm AgriMitram, your guide to better farming. Ask me about weather, soil, crops, diseases, or government schemes!</p>`;
+             qaResponseBox.innerHTML = `<p class="text-gray-500 italic">Select a question to get an answer.</p>`;
         });
 
         function showPage(pageId) {
@@ -336,12 +404,11 @@
                     page.classList.add('hidden');
                 }
             });
-            navLinks.forEach(link => {
-                link.classList.remove('active:bg-green-900', 'bg-green-800');
-                if (link.getAttribute('data-page') === pageId) {
-                    link.classList.add('active:bg-green-900', 'bg-green-800');
-                }
-            });
+            fullNav.classList.add('hidden');
+
+            if (pageId === 'qa-section') {
+                updateQASection(languageSelect.value);
+            }
         }
 
         function showMainApp() {
@@ -352,11 +419,21 @@
             showPage('dashboard');
         }
 
+        menuButton.addEventListener('click', () => {
+            fullNav.classList.remove('hidden');
+        });
+
+        closeMenuButton.addEventListener('click', () => {
+            fullNav.classList.add('hidden');
+        });
+
         navLinks.forEach(link => {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
                 const pageId = link.getAttribute('data-page');
-                if (pageId) {
+                if (pageId === 'logout') {
+                    logoutButton.click();
+                } else if (pageId) {
                     showPage(pageId);
                 }
             });
@@ -367,7 +444,7 @@
             showMainApp();
         }
 
-        // Functions for core app features (Unchanged from previous versions)
+        // Functions for core app features
         function updateQASection(lang) {
             const data = qaData[lang];
             document.getElementById('qa-heading').innerText = data.title;
@@ -379,14 +456,12 @@
                 card.addEventListener('click', () => {
                     const answer = data.questions[question];
                     const answerPrefix = lang === 'en' ? 'Answer:' : 'उत्तर:';
-                    responseBox.innerHTML = `<p class="font-bold text-green-700">${answerPrefix}</p><p>${answer}</p>`;
+                    qaResponseBox.innerHTML = `<p class="font-bold text-green-700">${answerPrefix}</p><p>${answer}</p>`;
                 });
                 qaCardsContainer.appendChild(card);
             }
         }
-
-        updateQASection('en');
-
+        
         languageSelect.addEventListener('change', (event) => {
             updateQASection(event.target.value);
         });
@@ -410,8 +485,8 @@
             }
         }
 
-        async function getGeminiResponse(payload) {
-            responseBox.innerHTML = `<p class="text-green-600 font-semibold loading-animation">AgriMitram is thinking</p>`;
+        async function getGeminiResponse(payload, targetResponseBox) {
+            targetResponseBox.innerHTML = `<p class="text-green-600 font-semibold loading-animation">AgriMitram is thinking</p>`;
             const result = await fetchWithRetry(API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -429,9 +504,9 @@
                     return `<p>${line}</p>`;
                 }).join('');
 
-                responseBox.innerHTML = `<div class="space-y-4"><h3 class="font-bold text-green-800 text-lg">Answer:</h3><ul class="list-disc list-inside">${formattedResponse}</ul></div>`;
+                targetResponseBox.innerHTML = `<div class="space-y-4"><h3 class="font-bold text-green-800 text-lg">Answer:</h3><ul class="list-disc list-inside">${formattedResponse}</ul></div>`;
             } else {
-                responseBox.innerHTML = `<p class="text-red-600">Sorry, I could not get a response. Please try again.</p>`;
+                targetResponseBox.innerHTML = `<p class="text-red-600">Sorry, I could not get a response. Please try again.</p>`;
             }
         }
 
@@ -449,7 +524,7 @@
                 tools: [{ "google_search": {} }],
                 systemInstruction: { parts: [{ text: "You are AgriMitram, a knowledgeable and helpful AI assistant for farmers. Provide accurate, practical, and up-to-date advice." }] },
             };
-            getGeminiResponse(payload);
+            getGeminiResponse(payload, responseBox);
             userInput.value = "";
         });
 
@@ -470,7 +545,7 @@
         diagnoseButton.addEventListener('click', async () => {
             const file = imageUpload.files[0];
             if (!file) {
-                responseBox.innerHTML = `<p class="text-gray-500 italic">Please upload an image to diagnose.</p>`;
+                diagnosisResponseBox.innerHTML = `<p class="text-gray-500 italic">Please upload an image to diagnose.</p>`;
                 return;
             }
 
@@ -479,7 +554,7 @@
                 const base64Data = e.target.result.split(',')[1];
                 const prompt = "Act as an expert plant pathologist. Analyze the provided image of a crop. Identify any potential diseases, pests, or nutritional deficiencies. Provide a clear, detailed diagnosis and suggest actionable treatment or management steps. Be specific with disease names and remedies.";
 
-                responseBox.innerHTML = `<p class="text-green-600 font-semibold loading-animation">Analyzing image</p>`;
+                diagnosisResponseBox.innerHTML = `<p class="text-green-600 font-semibold loading-animation">Analyzing image</p>`;
 
                 const payload = {
                     contents: [{
@@ -508,9 +583,9 @@
                         return `<p>${line}</p>`;
                     }).join('');
 
-                    responseBox.innerHTML = `<div class="space-y-4"><h3 class="font-bold text-green-800 text-lg">Diagnosis:</h3><ul class="list-disc list-inside">${formattedResponse}</ul></div>`;
+                    diagnosisResponseBox.innerHTML = `<div class="space-y-4"><h3 class="font-bold text-green-800 text-lg">Diagnosis:</h3><ul class="list-disc list-inside">${formattedResponse}</ul></div>`;
                 } else {
-                    responseBox.innerHTML = `<p class="text-red-600">Sorry, I could not analyze the image. Please try a different one.</p>`;
+                    diagnosisResponseBox.innerHTML = `<p class="text-red-600">Sorry, I could not analyze the image. Please try a different one.</p>`;
                 }
             };
             reader.readAsDataURL(file);
@@ -524,7 +599,7 @@
                 tools: [{ "google_search": {} }],
                 systemInstruction: { parts: [{ text: "You are AgriMitram, a knowledgeable and helpful AI assistant for farmers. Provide accurate, practical, and up-to-date advice." }] },
             };
-            getGeminiResponse(payload);
+            getGeminiResponse(payload, schemesResponseBox);
         });
 
         userInput.addEventListener('keydown', (event) => {
@@ -536,22 +611,22 @@
         expertEscalateButton.addEventListener('click', () => {
             const query = expertQueryInput.value.trim();
             if (query === "") {
-                responseBox.innerHTML = `<p class="text-gray-500 italic">Please enter your expert query to escalate.</p>`;
+                expertResponseBox.innerHTML = `<p class="text-gray-500 italic">Please enter your expert query to escalate.</p>`;
                 return;
             }
-            responseBox.innerHTML = `<p class="text-blue-600 font-semibold">Your query has been escalated to an expert. They will contact you shortly.</p>`;
+            expertResponseBox.innerHTML = `<p class="text-blue-600 font-semibold">Your query has been escalated to an expert. They will contact you shortly.</p>`;
             expertQueryInput.value = "";
         });
 
         whatsappButton.addEventListener('click', () => {
             const phoneNumber = whatsappPhoneInput.value.trim();
             if (phoneNumber === "") {
-                responseBox.innerHTML = `<p class="text-gray-500 italic">Please enter a valid WhatsApp number.</p>`;
+                whatsappResponseBox.innerHTML = `<p class="text-gray-500 italic">Please enter a valid WhatsApp number.</p>`;
                 return;
             }
             const whatsappUrl = `https://wa.me/${phoneNumber}?text=Hello%2C%20I%20have%20a%20question%20about%20my%20farm.`;
             window.open(whatsappUrl, '_blank');
-            responseBox.innerHTML = `<p class="text-green-600 font-semibold">Redirecting to WhatsApp to start your chat...</p>`;
+            whatsappResponseBox.innerHTML = `<p class="text-green-600 font-semibold">Redirecting to WhatsApp to start your chat...</p>`;
             whatsappPhoneInput.value = "";
         });
         
@@ -569,7 +644,12 @@
             marketInfo.innerText = 'Potato: ₹950/quintal, Onion: ₹1350/quintal. Trends: Stable.';
         }
 
-        document.addEventListener('DOMContentLoaded', fetchWeatherAndMarketData);
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchWeatherAndMarketData();
+            if (localStorage.getItem('agri_user')) {
+                showMainApp();
+            }
+        });
 
     </script>
 </body>
